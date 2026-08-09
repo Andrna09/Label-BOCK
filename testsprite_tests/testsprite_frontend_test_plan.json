@@ -1,0 +1,356 @@
+[
+  {
+    "id": "TC001",
+    "title": "Search and print matching shipping labels",
+    "description": "Verifies that a user can search by Document Number, review matching rows, select labels, and open the browser print dialog for printing.",
+    "category": "Cari dan Cetak Resi",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /print-label"
+      },
+      {
+        "type": "action",
+        "description": "Fill in a valid Document Number into the search field"
+      },
+      {
+        "type": "action",
+        "description": "Click the search action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify matching shipping label results are displayed"
+      },
+      {
+        "type": "action",
+        "description": "Select one or more matching label rows"
+      },
+      {
+        "type": "action",
+        "description": "Click the print action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the browser print dialog is opened"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "Save Google Sheets settings and reuse them in search",
+    "description": "Verifies that spreadsheet connection settings and column mappings can be saved and then used when returning to the shipping label search flow.",
+    "category": "Pengaturan Aplikasi dan Koneksi Database",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /setelan"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the Google Spreadsheet ID field with a valid value"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the Service Account Email field with a valid value"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the Private Key field with a valid value"
+      },
+      {
+        "type": "action",
+        "description": "Select valid column mappings for the label fields"
+      },
+      {
+        "type": "action",
+        "description": "Click the save changes action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated settings state is visible"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /print-label"
+      },
+      {
+        "type": "action",
+        "description": "Fill in a valid Document Number into the search field"
+      },
+      {
+        "type": "action",
+        "description": "Click the search action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify matching shipping label results are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Search can be repeated after updating the search term",
+    "description": "Verifies that a user can replace a previous query with a new Document Number and see the results update accordingly.",
+    "category": "Cari dan Cetak Resi",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /print-label"
+      },
+      {
+        "type": "action",
+        "description": "Fill in a valid Document Number into the search field"
+      },
+      {
+        "type": "action",
+        "description": "Click the search action"
+      },
+      {
+        "type": "action",
+        "description": "Fill in a different valid Document Number into the search field"
+      },
+      {
+        "type": "action",
+        "description": "Click the search action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify shipping label results are displayed for the latest search"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Add a new role and see it in the list",
+    "description": "Verifies that an admin can open the add-account modal, create a new role with permissions, and see it appear in the role list.",
+    "category": "Manajemen Peran (Role CRUD)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /setelan"
+      },
+      {
+        "type": "action",
+        "description": "Open the add account modal"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the full name field with a new user name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username field with a new unique username"
+      },
+      {
+        "type": "action",
+        "description": "Toggle the desired access permissions"
+      },
+      {
+        "type": "action",
+        "description": "Save the new account"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new account appears in the role list"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC005",
+    "title": "Edit an existing role and save permission changes",
+    "description": "Verifies that an admin can update an existing role's identity fields and permissions, then see the changes reflected in the list.",
+    "category": "Manajemen Peran (Role CRUD)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /setelan"
+      },
+      {
+        "type": "action",
+        "description": "Open an existing role for editing"
+      },
+      {
+        "type": "action",
+        "description": "Update the full name field"
+      },
+      {
+        "type": "action",
+        "description": "Update the username field"
+      },
+      {
+        "type": "action",
+        "description": "Toggle one or more access permissions"
+      },
+      {
+        "type": "action",
+        "description": "Save the changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated role details appear in the role list"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC006",
+    "title": "Delete a role from the visible list",
+    "description": "Verifies that an admin can remove an existing role and no longer see it in the role list.",
+    "category": "Manajemen Peran (Role CRUD)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /setelan"
+      },
+      {
+        "type": "action",
+        "description": "Open an existing role for editing"
+      },
+      {
+        "type": "action",
+        "description": "Remove the account"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the role is removed from the visible list"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC007",
+    "title": "Search with an incomplete Document Number shows no results",
+    "description": "Verifies that an invalid or incomplete Document Number does not return matching shipping label results.",
+    "category": "Cari dan Cetak Resi",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /print-label"
+      },
+      {
+        "type": "action",
+        "description": "Fill in an incomplete Document Number into the search field"
+      },
+      {
+        "type": "action",
+        "description": "Click the search action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify no matching results are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an empty state message is visible"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC008",
+    "title": "Saving settings requires all required connection fields",
+    "description": "Verifies that incomplete settings input does not produce a saved configuration.",
+    "category": "Pengaturan Aplikasi dan Koneksi Database",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /setelan"
+      },
+      {
+        "type": "action",
+        "description": "Fill in only part of the Google Sheets connection fields"
+      },
+      {
+        "type": "action",
+        "description": "Click the save changes action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a validation error is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated settings state is not visible"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC009",
+    "title": "Cannot print without selecting any labels",
+    "description": "Verifies that the print action does not proceed when no shipping label rows are selected.",
+    "category": "Cari dan Cetak Resi",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /print-label"
+      },
+      {
+        "type": "action",
+        "description": "Fill in a valid Document Number into the search field"
+      },
+      {
+        "type": "action",
+        "description": "Click the search action"
+      },
+      {
+        "type": "action",
+        "description": "Click the print action without selecting any rows"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a selection-required message is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the browser print dialog is not opened"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC010",
+    "title": "Role list resets after refresh",
+    "description": "Verifies that role CRUD changes are only stored in the UI state and return to the prior list after the page is refreshed.",
+    "category": "Manajemen Peran (Role CRUD)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /setelan"
+      },
+      {
+        "type": "action",
+        "description": "Open the add account modal"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the full name field with a temporary user name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username field with a temporary unique username"
+      },
+      {
+        "type": "action",
+        "description": "Save the new account"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new account appears in the role list"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /setelan"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the temporary account is no longer shown in the role list"
+      }
+    ],
+    "priority": "Low"
+  }
+]
