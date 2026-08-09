@@ -102,3 +102,56 @@ export async function fetchShippingData(documentNumber) {
     return { success: false, error: error.message };
   }
 }
+
+export async function fetchAllShippingData() {
+  noStore();
+  try {
+    const { sheets, sheetId, settings } = await getGoogleSheetsClient();
+    const range = settings.sheetTab ? `'${settings.sheetTab}'!A:Z` : 'A:Z';
+    
+    const response = await sheets.spreadsheets.values.get({
+      spreadsheetId: sheetId,
+      range: range,
+    });
+
+    const rows = response.data.values;
+    if (!rows || rows.length <= 1) { // 1 is just the header
+      return { success: true, data: [] };
+    }
+
+    const mapping = settings.mapping || {};
+    const docNoColIdx = letterToIndex(mapping['Document No.'] || 'B');
+    
+    // Skip header row (index 0)
+    const allData = rows.slice(1).map(row => {
+      // If there's no document number, it might be an empty row
+      if (!row[docNoColIdx]) return null;
+
+      return {
+        document_number: row[docNoColIdx] || '',
+        brand_name: row[letterToIndex(mapping['Brand Name'] || 'C')] || '',
+        product_name: row[letterToIndex(mapping['Product Name'] || 'D')] || '',
+        barcode: row[letterToIndex(mapping['Barcode (EAN)'] || 'E')] || '',
+        batch_no: row[letterToIndex(mapping['Batch No.'] || 'F')] || '',
+        exp_date: formatDate(row[letterToIndex(mapping['Expiration Date'] || 'G')]),
+        quantity: row[letterToIndex(mapping['Quantity'] || 'H')] || '0',
+        total_weight: row[letterToIndex(mapping['Total Weight'] || 'J')] || '',
+        koli_text: row[letterToIndex(mapping['No. Koli (Box)'] || 'K')] || '',
+        
+        company_header: 'SOCO',
+        from: row[letterToIndex(mapping['From'] || 'A')] || 'PT SOCIOLLA BELLA INDONESIA',
+        
+        // Use today's date as a mock for created_at if not available in sheet, 
+        // since original dummy data had a created_at field
+        created_at: new Date().toISOString()
+      };
+    }).filter(item => item !== null);
+
+    return { success: true, data: allData };
+
+  } catch (error) {
+    console.error("GSheets Fetch All Error:", error);
+    return { success: false, error: error.message };
+  }
+}
+

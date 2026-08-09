@@ -1,6 +1,6 @@
 'use client';
-import React, { useState } from 'react';
-import { dummyData } from '@/data/dummyData';
+import React, { useState, useEffect } from 'react';
+import { fetchAllShippingData } from '@/app/actions/gsheets';
 
 const formatDate = (dateString) => {
   if (!dateString) return '-';
@@ -21,37 +21,50 @@ export default function RiwayatPage() {
   const [dateTo, setDateTo] = useState('');
   const [expandedDoc, setExpandedDoc] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isLoading, setIsLoading] = useState(true);
+  const [realData, setRealData] = useState([]);
+  const [errorMsg, setErrorMsg] = useState('');
+  
   const itemsPerPage = 10;
 
-  // Group data by order_reference
-  const groupedData = Object.values(dummyData.reduce((acc, curr) => {
-    const ref = curr.order_reference || 'UNKNOWN-DOC';
+  useEffect(() => {
+    async function loadData() {
+      setIsLoading(true);
+      const res = await fetchAllShippingData();
+      if (res.success) {
+        setRealData(res.data);
+      } else {
+        setErrorMsg(res.error || 'Failed to load history.');
+      }
+      setIsLoading(false);
+    }
+    loadData();
+  }, []);
+
+  // Group data by document_number
+  const groupedData = Object.values(realData.reduce((acc, curr) => {
+    const ref = curr.document_number || 'UNKNOWN-DOC';
     if (!acc[ref]) {
       acc[ref] = {
-        order_reference: ref,
+        document_number: ref,
         from: curr.from,
         brand_name: curr.brand_name,
         created_at: curr.created_at,
-        status: curr.status,
         total_items: 0,
         total_qty: 0,
         items: []
       };
     }
     acc[ref].total_items += 1;
-    acc[ref].total_qty += curr.quantity;
+    acc[ref].total_qty += parseInt(curr.quantity || '0', 10);
     acc[ref].items.push(curr);
     
-    // If any item is Pending, document is Pending
-    if (curr.status === 'Pending') {
-      acc[ref].status = 'Pending';
-    }
     return acc;
   }, {}));
 
   const filteredData = groupedData.filter(doc => {
     // Check Document Number (from Sidebar)
-    const matchesDoc = filterDoc === '' || doc.order_reference.toLowerCase().includes(filterDoc.toLowerCase());
+    const matchesDoc = filterDoc === '' || doc.document_number.toLowerCase().includes(filterDoc.toLowerCase());
     
     // Check Barcode/SKU (from Sidebar)
     const matchesBarcode = filterBarcode === '' || doc.items.some(item => 
@@ -90,12 +103,6 @@ export default function RiwayatPage() {
     setExpandedDoc(expandedDoc === docRef ? null : docRef);
   };
 
-  const handleDelete = (docRef) => {
-    if (confirm(`Are you sure you want to delete document ${docRef} and all its items?`)) {
-      alert(`Document ${docRef} deleted`);
-    }
-  };
-
   const handleReset = () => {
     setFilterDoc('');
     setFilterBarcode('');
@@ -108,13 +115,13 @@ export default function RiwayatPage() {
     const headers = ['Origin', 'Document Number', 'Brand', 'Date', 'Total Items', 'Total Qty'];
     const rows = filteredData.map(doc => [
       `"${doc.from || ''}"`,
-      `"${doc.order_reference}"`,
+      `"${doc.document_number}"`,
       `"${doc.brand_name || '-'}"`,
       `"${doc.created_at ? formatDate(doc.created_at) : ''}"`,
       doc.total_items,
       doc.total_qty
     ]);
-    const csvContent = [headers.join(','), ...rows.map(e => e.join(','))].join('\\n');
+    const csvContent = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -209,8 +216,24 @@ export default function RiwayatPage() {
           </div>
         </div>
 
+        {errorMsg && (
+          <div className="p-4 bg-red-50 border border-red-200 text-red-600 rounded-sm text-sm">
+            {errorMsg}
+          </div>
+        )}
+
         {/* BOTTOM TABLE AREA */}
         <div className="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
+          {isLoading ? (
+            <div className="p-10 text-center text-gray-500 flex justify-center items-center gap-3">
+              <svg className="animate-spin h-5 w-5 text-[#7b61ff]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Membaca data dari Google Sheets...
+            </div>
+          ) : (
+          <>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm whitespace-nowrap">
               <thead className="border-b border-gray-200 bg-gray-50/50">
@@ -227,15 +250,15 @@ export default function RiwayatPage() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {paginatedData.map((doc, index) => (
-                  <React.Fragment key={doc.order_reference}>
+                  <React.Fragment key={doc.document_number}>
                     <tr 
-                      className={`hover:bg-blue-50/20 transition-colors ${expandedDoc === doc.order_reference ? 'bg-blue-50/10' : ''}`}
+                      className={`hover:bg-blue-50/20 transition-colors ${expandedDoc === doc.document_number ? 'bg-blue-50/10' : ''}`}
                     >
                       <td className="px-4 py-3 text-gray-400 text-center">
                         {index + 1}
                       </td>
                       <td className="px-4 py-3 text-gray-700">{doc.from}</td>
-                      <td className="px-4 py-3 font-medium text-gray-900">{doc.order_reference}</td>
+                      <td className="px-4 py-3 font-medium text-gray-900">{doc.document_number}</td>
                       <td className="px-4 py-3 text-gray-800 font-medium">{doc.brand_name || '-'}</td>
                       <td className="px-4 py-3 text-gray-600">{doc.created_at ? formatDate(doc.created_at) : '-'}</td>
                       <td className="px-4 py-3 text-gray-900 font-medium text-center">{doc.total_items} SKU</td>
@@ -243,17 +266,17 @@ export default function RiwayatPage() {
                       <td className="px-4 py-3 bg-yellow-50/30 border-l border-gray-100">
                         <div className="flex items-center justify-center gap-4">
                           <button 
-                            onClick={() => toggleExpand(doc.order_reference)}
+                            onClick={() => toggleExpand(doc.document_number)}
                             className="text-[#7b61ff] hover:text-[#5a44b0] text-[11px] font-bold uppercase tracking-wide flex items-center gap-1 transition-colors"
                           >
-                            {expandedDoc === doc.order_reference ? 'HIDE' : 'SHOW'}
+                            {expandedDoc === doc.document_number ? 'HIDE' : 'SHOW'}
                           </button>
                         </div>
                       </td>
                     </tr>
                     
                     {/* Expanded Detail Row */}
-                    {expandedDoc === doc.order_reference && (
+                    {expandedDoc === doc.document_number && (
                       <tr>
                         <td colSpan="9" className="p-0 bg-gray-50 border-b border-gray-200">
                           <div className="px-10 py-4 shadow-inner">
@@ -288,7 +311,7 @@ export default function RiwayatPage() {
                 {filteredData.length === 0 && (
                   <tr>
                     <td colSpan="9" className="px-4 py-8 text-center text-gray-500">
-                      No documents found.
+                      Tidak ada riwayat ditemukan.
                     </td>
                   </tr>
                 )}
@@ -318,6 +341,8 @@ export default function RiwayatPage() {
               </button>
             </div>
           </div>
+          </>
+          )}
         </div>
       </div>
     </div>

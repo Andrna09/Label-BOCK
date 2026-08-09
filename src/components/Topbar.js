@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { logout } from '@/app/actions/auth';
 
-export default function Topbar({ isSidebarOpen, setIsSidebarOpen }) {
+export default function Topbar({ isSidebarOpen, setIsSidebarOpen, userName = 'Admin' }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
   const router = useRouter();
@@ -49,9 +49,9 @@ export default function Topbar({ isSidebarOpen, setIsSidebarOpen }) {
         <div className="relative">
           <div 
             onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="w-8 h-8 rounded-full bg-yellow-400 flex items-center justify-center text-gray-900 font-bold text-xs cursor-pointer ring-2 ring-transparent hover:ring-gray-200 transition-all select-none"
+            className="w-8 h-8 rounded-full bg-yellow-400 flex items-center justify-center text-gray-900 font-bold text-xs cursor-pointer ring-2 ring-transparent hover:ring-gray-200 transition-all select-none uppercase"
           >
-            GA
+            {userName.substring(0, 2)}
           </div>
           
           {/* Dropdown Menu */}
@@ -61,11 +61,11 @@ export default function Topbar({ isSidebarOpen, setIsSidebarOpen }) {
               {/* Header Section */}
               <div className="p-5 pb-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-[#FFC107] flex items-center justify-center text-gray-900 font-normal text-lg shrink-0">
-                    GA
+                  <div className="w-12 h-12 rounded-full bg-[#FFC107] flex items-center justify-center text-gray-900 font-bold text-lg shrink-0 uppercase">
+                    {userName.substring(0, 2)}
                   </div>
                   <div>
-                    <p className="text-sm text-gray-800">Welcome back, <strong>Gandi Andriana</strong></p>
+                    <p className="text-sm text-gray-800">Welcome back, <strong>{userName}</strong></p>
                   </div>
                 </div>
                 

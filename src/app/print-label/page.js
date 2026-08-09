@@ -260,12 +260,17 @@ export default function ReprintLabelPage() {
           const allLabels = [];
           itemsToPrint.forEach((label) => {
             const totalQty = parseInt(label.quantity, 10) || 1;
-            const maxKoli = (label.max_per_koli && label.max_per_koli > 0) ? label.max_per_koli : totalQty; 
-            const koliCount = Math.ceil(totalQty / maxKoli);
+            
+            // Ambil jumlah box (koli) dari data GSheets (yang sebelumnya ditaruh di koli_text)
+            const sheetKoli = parseInt(label.koli_text, 10);
+            const koliCount = (sheetKoli && !isNaN(sheetKoli) && sheetKoli > 0) ? sheetKoli : 1;
+            
+            // Hitung isi per box (misal 50 qty / 5 box = 10 per box)
+            const qtyPerKoli = Math.ceil(totalQty / koliCount);
             let remainingQty = totalQty;
             
             for (let i = 1; i <= koliCount; i++) {
-              const qtyForThisKoli = remainingQty > maxKoli ? maxKoli : remainingQty;
+              const qtyForThisKoli = remainingQty > qtyPerKoli ? qtyPerKoli : remainingQty;
               remainingQty -= qtyForThisKoli;
               
               allLabels.push({

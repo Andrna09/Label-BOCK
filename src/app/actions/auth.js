@@ -45,6 +45,14 @@ export async function login(formData) {
         path: '/',
       });
       
+      // Set Name Cookie (Accessible by Client Components)
+      cookieStore.set('user_name', user.name || 'User', {
+        httpOnly: false,
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 60 * 60 * 24,
+        path: '/',
+      });
+      
       return { success: true };
     } else {
       return { success: false, error: 'Username atau Password salah, atau akun tidak aktif!' };
@@ -59,5 +67,6 @@ export async function logout() {
   const cookieStore = await cookies();
   cookieStore.delete('auth_token');
   cookieStore.delete('user_role');
+  cookieStore.delete('user_name');
   return { success: true };
 }
