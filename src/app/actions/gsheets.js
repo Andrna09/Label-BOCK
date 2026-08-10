@@ -87,8 +87,9 @@ export async function fetchShippingData(documentNumber) {
       batch_no: matchedRow[letterToIndex(mapping['Batch No.'] || 'F')] || '',
       exp_date: formatDate(matchedRow[letterToIndex(mapping['Expiration Date'] || 'G')]),
       quantity: matchedRow[letterToIndex(mapping['Quantity'] || 'H')] || '',
+      qty_per_box: matchedRow[letterToIndex(mapping['Qty (Pcs) / Box'] || 'I')] || '',
       total_weight: matchedRow[letterToIndex(mapping['Total Weight'] || 'J')] || '',
-      koli_text: matchedRow[letterToIndex(mapping['No. Koli (Box)'] || 'K')] || '',
+      koli_text: matchedRow[letterToIndex(mapping['Total Box'] || 'K')] || matchedRow[letterToIndex(mapping['No. Koli (Box)'] || 'K')] || '',
       
       // Static/Default fields that might not be mapped dynamically
       company_header: 'SOCO',
@@ -135,8 +136,9 @@ export async function fetchAllShippingData() {
         batch_no: row[letterToIndex(mapping['Batch No.'] || 'F')] || '',
         exp_date: formatDate(row[letterToIndex(mapping['Expiration Date'] || 'G')]),
         quantity: row[letterToIndex(mapping['Quantity'] || 'H')] || '0',
+        qty_per_box: row[letterToIndex(mapping['Qty (Pcs) / Box'] || 'I')] || '',
         total_weight: row[letterToIndex(mapping['Total Weight'] || 'J')] || '',
-        koli_text: row[letterToIndex(mapping['No. Koli (Box)'] || 'K')] || '',
+        koli_text: row[letterToIndex(mapping['Total Box'] || 'K')] || row[letterToIndex(mapping['No. Koli (Box)'] || 'K')] || '',
         
         company_header: 'SOCO',
         from: row[letterToIndex(mapping['From'] || 'A')] || 'PT SOCIOLLA BELLA INDONESIA',
