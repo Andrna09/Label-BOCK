@@ -14,7 +14,7 @@ export default function ShippingLabel({ data }) {
     barcode = '8809416471112',
   } = data || {};
 
-  const barcodeUrl = `https://bwipjs-api.metafloor.com/?bcid=code128&text=${barcode}&includetext=false`;
+  const barcodeUrl = `https://bwipjs-api.metafloor.com/?bcid=code128&text=${barcode}&includetext=false&scaleX=3&scaleY=2`;
 
   return (
     <div className="label-page print:break-inside-avoid print:w-[4in] print:h-[5.9in] print:overflow-hidden print:m-0 print:p-0">
@@ -72,7 +72,7 @@ export default function ShippingLabel({ data }) {
           <div
             style={{
               borderTop: '1px solid #000',
-              padding: '8px 12px 10px 12px',
+              padding: '12px 12px 14px 12px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -84,7 +84,7 @@ export default function ShippingLabel({ data }) {
               alt="Barcode"
               style={{ 
                 maxWidth: '100%', 
-                height: '45px', 
+                height: '65px', 
                 objectFit: 'contain',
                 display: 'block' 
               }}
