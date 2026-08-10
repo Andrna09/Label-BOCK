@@ -82,7 +82,12 @@ export default function ShippingLabel({ data }) {
             <img
               src={barcodeUrl}
               alt="Barcode"
-              style={{ width: '100%', height: '45px', display: 'block' }}
+              style={{ 
+                maxWidth: '100%', 
+                height: '45px', 
+                objectFit: 'contain',
+                display: 'block' 
+              }}
             />
             <div
               style={{
