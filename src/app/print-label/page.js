@@ -10,6 +10,7 @@ export default function ReprintLabelPage() {
   const [searchResults, setSearchResults] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [hasSearched, setHasSearched] = useState(false);
 
   const handleSearch = async (e) => {
     if (e) e.preventDefault();
@@ -19,6 +20,7 @@ export default function ReprintLabelPage() {
     setErrorMsg('');
     setSearchResults([]);
     setSelectedIds([]);
+    setHasSearched(true);
 
     try {
       const res = await fetchShippingData(searchTerm.trim());
@@ -67,6 +69,7 @@ export default function ReprintLabelPage() {
     setSelectedIds([]);
     setSearchResults([]);
     setErrorMsg('');
+    setHasSearched(false);
   };
 
   const handlePrint = () => {
@@ -120,7 +123,10 @@ export default function ReprintLabelPage() {
               <input
                 type="text"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setHasSearched(false);
+                }}
                 onKeyDown={handleKeyDown}
                 className="w-full px-4 py-3 border border-blue-500 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 bg-transparent relative z-0"
                 placeholder="Ketik/Scan kode lalu tekan Enter..."
@@ -241,7 +247,7 @@ export default function ReprintLabelPage() {
           )}
           
           {/* Not Found State */}
-          {searchTerm && searchResults.length === 0 && (
+          {hasSearched && !isLoading && searchResults.length === 0 && (
             <div className="mt-8 text-center py-8 text-gray-500">
               No label found for Document
                code: <strong>{searchTerm}</strong>
